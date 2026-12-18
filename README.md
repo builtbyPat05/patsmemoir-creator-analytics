@@ -6,15 +6,17 @@ A deployed creator dashboard that brings my YouTube and TikTok analytics into on
 
 ## Compare the same clip across channels
 
-[Open the interactive sample](https://creator-dashboard-roan.vercel.app/demo) · [Read the calculation](src/lib/analytics/compare.ts)
+[View the sample screenshot](docs/comparison.png) · [Read the calculation](src/lib/analytics/compare.ts)
 
 ![Sample comparison showing 24,000 YouTube views and 18,000 TikTok views, with a higher response rate on TikTok](docs/comparison.png)
 
-Select a YouTube upload and its TikTok counterpart. The sample shows why more views can coincide with fewer responses per view. Change TikTok to **Missing likes** to test how incomplete data changes the result.
+In the local demo, select a YouTube upload and its TikTok counterpart. The sample shows why more views can coincide with fewer responses per view. Change TikTok to **Missing likes** to test how incomplete data changes the result.
 
 The comparison uses lifetime (likes + comments) / views on both channels. TikTok shares are excluded because the YouTube catalogue does not supply equivalent counts. Different post ages and platform view definitions still matter. The main dashboard keeps its separate period metrics. The sample route uses fictional data and makes no Windsor requests.
 
 For a local demo, use Node 24, run `npm ci` and `npm run dev`, then open http://localhost:3000/demo without configuring credentials.
+
+The hosted dashboard currently runs an earlier release. The comparison is available in the source and local demo.
 
 ## Connected dashboard
 

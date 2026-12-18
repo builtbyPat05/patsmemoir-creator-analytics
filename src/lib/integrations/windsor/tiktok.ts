@@ -103,13 +103,13 @@ async function queryWindsor<T>(
 
   const url = new URL("https://connectors.windsor.ai/tiktok_organic");
   url.searchParams.set("api_key", key);
-  url.searchParams.set("fields", fields.join(","));
+  url.searchParams.set("fields", ["account_name", ...fields].join(","));
   if (options.start) url.searchParams.set("date_from", options.start);
   if (options.end) url.searchParams.set("date_to", options.end);
   if (options.preset) url.searchParams.set("date_preset", options.preset);
 
   const response = await fetch(url, {
-    next: { revalidate: 3600 },
+    next: { revalidate: 900 },
     signal: AbortSignal.timeout(options.timeoutMs ?? 25_000),
   });
   if (!response.ok) throw new Error(`Windsor returned HTTP ${response.status}`);
@@ -118,6 +118,10 @@ async function queryWindsor<T>(
     throw new Error("Windsor returned an unexpected TikTok response");
   }
   validateFeed(body.data);
+  if (process.env.WINDSOR_TIKTOK_ONLY === "true") {
+    return body.data.filter((row) => typeof row?.account_name === "string" &&
+      row.account_name.trim().toLowerCase().replace(/^@/, "") === "patsmemoir") as T[];
+  }
   return body.data as T[];
 }
 

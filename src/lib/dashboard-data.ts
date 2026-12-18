@@ -19,6 +19,8 @@ export type AnalyticsChanges = {
 };
 
 export type Post = {
+  responseRate?: number | null;
+  missingViews?: boolean;
   id: string;
   title: string;
   platform: PlatformKey;

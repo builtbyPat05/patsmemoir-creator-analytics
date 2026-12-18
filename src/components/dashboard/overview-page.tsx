@@ -1,5 +1,6 @@
 "use client";
 
+import { Compare } from "./compare";
 import { useState } from "react";
 import { AllTimeSummary } from "@/components/dashboard/all-time-summary";
 import { CreatorGrowthCoach } from "@/components/dashboard/creator-growth-coach";
@@ -106,6 +107,8 @@ export function OverviewPage({
         </div>}
 
         </>}
+
+        <Compare youtube={contentPosts.youtube} tiktok={contentPosts.tiktok} />
 
         {(["youtube", "tiktok", "instagram"] as const).map((platform) => (
           <section className="panel posts-panel" aria-labelledby={`${platform}-posts-heading`} key={platform}>

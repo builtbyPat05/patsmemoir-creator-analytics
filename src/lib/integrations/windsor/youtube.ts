@@ -1,3 +1,4 @@
+import { responseRate } from "@/lib/analytics/compare";
 import { hasMetrics, coversPeriod, unavailable } from "../../analytics/quality";
 import "server-only";
 
@@ -107,6 +108,8 @@ export async function getWindsorYoutubeContent(): Promise<Post[]> {
     const views = number(row.video_view_count);
     const interactions = number(row.video_like_count) + number(row.video_comment_count);
     posts.set(url.toString(), {
+      responseRate: responseRate(row.video_view_count, row.video_like_count, row.video_comment_count),
+      missingViews: !hasMetrics({views: row.video_view_count}, ["views"]),
       id: url.toString(),
       title: row.video_title || "Untitled video",
       platform: "youtube",

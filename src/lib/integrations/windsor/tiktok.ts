@@ -1,3 +1,4 @@
+import { responseRate } from "@/lib/analytics/compare";
 import { hasMetrics, coversPeriod, unavailable } from "../../analytics/quality";
 import "server-only";
 
@@ -250,6 +251,8 @@ export async function getWindsorTikTokLifetime(): Promise<TikTokLifetimeSummary>
     const views = number(row.video_views_count);
     const interactions = number(row.video_likes) + number(row.video_comments) + number(row.video_shares);
     videos.set(row.video_id, {
+      responseRate: responseRate(row.video_views_count, row.video_likes, row.video_comments),
+      missingViews: !hasMetrics({views: row.video_views_count}, ["views"]),
       id: row.video_id,
       title: row.video_caption?.trim() || "Untitled TikTok video",
       platform: "tiktok",

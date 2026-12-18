@@ -109,3 +109,16 @@ test("platform failure leaves healthy-channel overview available through normal 
   assert.equal(result.overview["7d"].unavailableReason, undefined);
   assert.ok(result.platforms.tiktok["7d"].unavailableReason);
 });
+
+const { responseRate, gap } = require("../src/lib/analytics/compare.ts");
+test("response rate uses only comparable interactions",()=>assert.equal(responseRate("200",8,2),5));
+test("real zero engagement remains visible",()=>assert.equal(responseRate(250,0,0),0));
+test("missing and zero denominators never create a winner",()=>{
+  for(const v of [0,null,-1,"",NaN]) assert.equal(responseRate(v,2,3),null);
+  assert.equal(gap(responseRate(200,null,3),5),"Incomplete metrics");
+});
+test("comparison reports points, ties and direction",()=>{
+  assert.match(gap(4,6),/TikTok leads by 2.00/);
+  assert.match(gap(5,5),/Even/);
+  assert.match(gap(6,4),/YouTube/);
+});

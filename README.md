@@ -4,6 +4,20 @@ A deployed creator dashboard that brings my YouTube and TikTok analytics into on
 
 **[Open the live dashboard](https://creator-dashboard-roan.vercel.app/)** · **[My portfolio](https://builtbypat05.github.io/builder.html#creator-dashboard)**
 
+## Compare the same clip across channels
+
+[Open the interactive sample](https://creator-dashboard-roan.vercel.app/demo) · [Read the calculation](src/lib/analytics/compare.ts)
+
+![Sample comparison showing 24,000 YouTube views and 18,000 TikTok views, with a higher response rate on TikTok](docs/comparison.png)
+
+Select a YouTube upload and its TikTok counterpart. The sample shows why more views can coincide with fewer responses per view. Change TikTok to **Missing likes** to test how incomplete data changes the result.
+
+The comparison uses lifetime (likes + comments) / views on both channels. TikTok shares are excluded because the YouTube catalogue does not supply equivalent counts. Different post ages and platform view definitions still matter. The main dashboard keeps its separate period metrics. The sample route uses fictional data and makes no Windsor requests.
+
+For a local demo, use Node 24, run `npm ci` and `npm run dev`, then open http://localhost:3000/demo without configuring credentials.
+
+## Connected dashboard
+
 ![PatsMemoir dashboard showing connected YouTube and TikTok analytics](docs/dashboard-preview.png)
 
 *Screenshot captured November 2026. Values change as the connected sources update.*
@@ -118,7 +132,7 @@ npm run build
 npm start
 ```
 
-`check` runs ESLint and TypeScript. Nine fixture tests cover missing values, explicit zeros, UTC windows, malformed responses, weighted aggregation, a drop to zero, and partial platform failure through the normal loader. Tests, lint, TypeScript, and production build pass for this revision. Live provider reconciliation remains pending.
+`check` runs ESLint and TypeScript. Thirteen tests cover cross-platform comparisons, missing values, explicit zeros, UTC windows, malformed responses, weighted aggregation, a drop to zero, and partial platform failure through the normal loader. Tests, lint, TypeScript, and production build pass for this revision. Live provider reconciliation remains pending.
 
 Deploy the Next.js project on Vercel and set `WINDSOR_API_KEY` in the appropriate deployment environment. The current live app was deployed from the local project using `npx vercel --prod`. GitHub pushes only trigger Vercel deployments after a Git integration is configured. Environment variables persist between deployments; changing one requires a new deployment.
 
@@ -148,7 +162,7 @@ the adapter output and investigate absent dates separately from explicit zero va
 A browser refresh can use cached data. Record differences before making accuracy or
 freshness claims.
 
-The nine tests use constructed provider responses and require no credentials.
+The 13 tests use fixtures and constructed provider responses and require no credentials.
 Catalogue completeness, platform time-zone alignment, and actual account totals
 require provider reconciliation. Percentage change from a zero baseline retains the
 existing zero display convention and needs a future undefined/new-activity state.

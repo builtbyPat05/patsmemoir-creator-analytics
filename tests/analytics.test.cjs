@@ -170,3 +170,28 @@ test("owner route fails closed and handles partial provider access",async()=>{
     assert.doesNotMatch(html,/fixture-/);
   } finally {process.env=previous;global.fetch=priorFetch;}
 });
+
+test("TikTok-only reports exclude unidentified placeholders and other accounts", async () => {
+  const {getWindsorTikTokAllTime}=require("../src/lib/integrations/windsor/tiktok.ts");
+  const previous=global.fetch;
+  const env={...process.env};
+  try {
+    process.env.WINDSOR_TIKTOK_ONLY="true";
+    process.env.WINDSOR_API_KEY="fixture-only";
+    global.fetch=async (url)=>{
+      assert.ok(url.searchParams.get("fields").split(",").includes("account_name"));
+      return {ok:true,json:async()=>({data:[
+        {account_name:"someone_else",total_followers_count:123},
+        {total_followers_count:0},
+        {account_name:"@PatsMemoir",total_followers_count:42,total_likes:71,videos_count:2},
+      ]})};
+    };
+    assert.equal((await getWindsorTikTokAllTime()).followers,42);
+  } finally {
+    global.fetch=previous;
+    for(const key of ["WINDSOR_TIKTOK_ONLY","WINDSOR_API_KEY"]) {
+      if(env[key]===undefined) delete process.env[key];
+      else process.env[key]=env[key];
+    }
+  }
+});

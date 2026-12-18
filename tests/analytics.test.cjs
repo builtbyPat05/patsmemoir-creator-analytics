@@ -128,3 +128,45 @@ test("rejects provider plan notices even inside HTTP 200 results",()=>{
   assert.throws(()=>validateFeed([{views:10},{video_id:"Uh-oh! These are not your real numbers: reads are paused because ..."}]),PausedFeed);
   assert.doesNotThrow(()=>validateFeed([{video_caption:"We paused filming",views:0}]));
 });
+
+const direct = require("../src/lib/integrations/direct.ts");
+test("studio keeps missing counts distinct from zero",()=>{
+  assert.equal(direct.count("0"),0);
+  for(const v of [false,null,"",undefined,-1,"unknown"]) assert.equal(direct.count(v),null);
+});
+test("studio excludes today across year boundaries",()=>{
+  assert.deepEqual(direct.period(7,Date.parse("2026-01-03T12:00Z")),{startDate:"2025-12-27",endDate:"2026-01-02"});
+});
+test("owner route fails closed and handles partial provider access",async()=>{
+  const {GET}=require("../src/app/studio/route.ts");
+  const previous={...process.env};
+  const priorFetch=global.fetch;
+  let calls=0;
+  try{
+    delete process.env.STUDIO_PASSWORD;
+    delete process.env.WINDSOR_API_KEY;
+    const url="https://example.org/studio";
+    assert.equal((await GET(new Request(url))).status,404);
+    process.env.STUDIO_PASSWORD="fixture-only-password-123456";
+    Object.assign(process.env,{GOOGLE_CLIENT_ID:"example",GOOGLE_CLIENT_SECRET:"fixture-secret",GOOGLE_REFRESH_TOKEN:"fixture-refresh",INSTAGRAM_ACCESS_TOKEN:"fixture-instagram"});
+    global.fetch=async input=>{
+      calls++;
+      const u=new URL(input);
+      if(u.hostname==="oauth2.googleapis.com")return Response.json({access_token:"fixture-youtube"});
+      if(u.pathname.endsWith("/channels"))return Response.json({items:[{statistics:{viewCount:"12345",hiddenSubscriberCount:true}}]});
+      if(u.pathname==="/me")return Response.json({user_id:"123",followers_count:99});
+      if(u.pathname.endsWith("/insights"))return Response.json({data:[{name:"reach",total_value:{value:654}}]});
+      return new Response("",{status:403});
+    };
+    assert.equal((await GET(new Request(url))).status,401);
+    assert.equal(calls,0);
+    const r=await GET(new Request(url,{headers:{authorization:"Basic "+Buffer.from("patrick:"+process.env.STUDIO_PASSWORD).toString("base64")}}));
+    assert.equal(r.status,200);
+    assert.match(r.headers.get("cache-control"),/no-store/);
+    const html=await r.text();
+    assert.match(html,/12,345/);
+    assert.match(html,/654/);
+    assert.match(html,/Period report<b>Unavailable/);
+    assert.doesNotMatch(html,/fixture-/);
+  } finally {process.env=previous;global.fetch=priorFetch;}
+});

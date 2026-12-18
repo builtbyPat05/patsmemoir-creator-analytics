@@ -175,3 +175,12 @@ existing zero display convention and needs a future undefined/new-activity state
 - Add source retrieval timestamps and per-field coverage if the strict period rule
   hides too much useful data.
 - Evaluate Growth Coach only after analytics reliability is established.
+## Private analytics
+
+The /studio route is disabled unless STUDIO_PASSWORD contains at least 24 characters. Set a unique random password in the deployment secret store. Sign in over HTTPS as patrick. Do not use your social account password. Requests are authenticated before any upstream calls, and responses are private and uncached.
+
+* YouTube uses GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REFRESH_TOKEN. Enable the YouTube Data API v3 and Analytics API. Grant only youtube.readonly and yt-analytics.readonly. External OAuth projects in Testing typically need reauthorization after seven days.
+* Instagram uses INSTAGRAM_ACCESS_TOKEN from Instagram Login for a professional account with instagram_business_basic and instagram_business_manage_insights. Renew the token before expiry.
+* TikTok uses WINDSOR_API_KEY. Account totals can be unavailable when the provider pauses reads. The public sample at /demo remains separate.
+
+Keep all credentials server-side. No browser storage or database is needed for the current on-demand reports. Compare trends within each source because reporting lags, date boundaries and metric definitions vary.

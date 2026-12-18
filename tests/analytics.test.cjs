@@ -122,3 +122,9 @@ test("comparison reports points, ties and direction",()=>{
   assert.match(gap(5,5),/Even/);
   assert.match(gap(6,4),/YouTube/);
 });
+
+const { validateFeed, PausedFeed } = require("../src/lib/analytics/quality.ts");
+test("rejects provider plan notices even inside HTTP 200 results",()=>{
+  assert.throws(()=>validateFeed([{views:10},{video_id:"Uh-oh! These are not your real numbers: reads are paused because ..."}]),PausedFeed);
+  assert.doesNotThrow(()=>validateFeed([{video_caption:"We paused filming",views:0}]));
+});

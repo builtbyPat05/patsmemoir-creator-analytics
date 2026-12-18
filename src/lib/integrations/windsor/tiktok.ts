@@ -1,5 +1,5 @@
 import { responseRate } from "@/lib/analytics/compare";
-import { hasMetrics, coversPeriod, unavailable } from "../../analytics/quality";
+import { validateFeed, hasMetrics, coversPeriod, unavailable } from "../../analytics/quality";
 import "server-only";
 
 import type { AllTimeStats } from "@/lib/analytics/all-time";
@@ -117,6 +117,7 @@ async function queryWindsor<T>(
   if (!body || typeof body !== "object" || !("data" in body) || !Array.isArray(body.data)) {
     throw new Error("Windsor returned an unexpected TikTok response");
   }
+  validateFeed(body.data);
   return body.data as T[];
 }
 

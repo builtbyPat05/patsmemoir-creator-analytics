@@ -25,6 +25,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ platf
 
   return (
     <AnalyticsPage
+      paused={dataset.paused}
       dataSource={dataSource}
       allTime={dataset.allTime[platform]}
       initialAnalyticsByRange={analytics}

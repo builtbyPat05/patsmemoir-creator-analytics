@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { AllTimeSummary } from "@/components/dashboard/all-time-summary";
@@ -22,6 +24,7 @@ import {
 import type { AllTimeStats } from "@/lib/analytics/all-time";
 
 type AnalyticsPageProps = {
+  paused: boolean;
   dataSource: "windsor" | "empty";
   allTime: AllTimeStats | null;
   initialAnalyticsByRange: AnalyticsByRange;
@@ -30,7 +33,7 @@ type AnalyticsPageProps = {
   allTimeSection?: ReactNode;
 };
 
-export function AnalyticsPage({ dataSource, allTime, initialAnalyticsByRange, contentPosts, platform, allTimeSection }: AnalyticsPageProps) {
+export function AnalyticsPage({ paused, dataSource, allTime, initialAnalyticsByRange, contentPosts, platform, allTimeSection }: AnalyticsPageProps) {
   const [range, setRange] = useState<SharedRange>("7d");
   const platformDetails = platforms[platform];
   const period = range === "all" ? null : range;
@@ -58,6 +61,11 @@ export function AnalyticsPage({ dataSource, allTime, initialAnalyticsByRange, co
             <DateRangeControl value={range} onChange={setRange} />
           </div>
         </header>
+        {paused && platform !== "instagram" && <section className="panel posts-panel" role="status">
+          <h2>Live analytics are paused</h2>
+          <p>Windsor has paused reporting. Sample posts are available separately so you can explore the comparison without live data.</p>
+          <Link href="/demo" style={{display:"inline-block",marginTop:14,textDecoration:"underline"}}>Compare sample videos →</Link>
+        </section>}
 
         {range === "all" ? <>
           <AllTimeSummary title={`${platformDetails.label} all time`} stats={allTime} platform={platform} />

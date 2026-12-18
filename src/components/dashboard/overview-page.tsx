@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { Compare } from "./compare";
 import { useState } from "react";
 import { AllTimeSummary } from "@/components/dashboard/all-time-summary";
@@ -22,6 +24,7 @@ import {
 import type { AllTimeDashboard } from "@/lib/analytics/all-time";
 
 type OverviewPageProps = {
+  paused: boolean;
   connected: { youtube: boolean; tiktok: boolean };
   allTime: AllTimeDashboard;
   initialAnalyticsByRange: AnalyticsByRange;
@@ -30,6 +33,7 @@ type OverviewPageProps = {
 };
 
 export function OverviewPage({
+  paused,
   connected,
   allTime,
   initialAnalyticsByRange,
@@ -64,6 +68,11 @@ export function OverviewPage({
             <DateRangeControl value={range} onChange={setRange} />
           </div>
         </header>
+        {paused && <section className="panel posts-panel" role="status">
+          <h2>Live analytics are paused</h2>
+          <p>Windsor has paused reporting. Sample posts are available separately so you can explore the comparison without live data.</p>
+          <Link href="/demo" style={{display:"inline-block",marginTop:14,textDecoration:"underline"}}>Compare sample videos →</Link>
+        </section>}
 
         {range === "all" ? <AllTimeSummary title="All-time overview" stats={allTime.overview} breakdown={allTime} /> : <>
         <p className="header-subtitle">

@@ -8,6 +8,7 @@ export default async function Home() {
 
   return (
     <OverviewPage
+      paused={dataset.paused}
       connected={dataset.connected}
       allTime={dataset.allTime}
       initialAnalyticsByRange={dataset.overview}

@@ -25,3 +25,14 @@ export function unavailable(reason: string): AnalyticsData {
     performanceData: [], topPosts: [],
   };
 }
+
+// Windsor can return placeholder records in a successful HTTP response.
+export class PausedFeed extends Error {}
+
+export function validateFeed(rows: unknown[]) {
+  for (const row of rows) {
+    if (row && typeof row === "object" && Object.values(row).some(value =>
+      typeof value === "string" && /these are not your real numbers:\s*reads are paused/i.test(value)
+    )) throw new PausedFeed("Windsor reads paused");
+  }
+}

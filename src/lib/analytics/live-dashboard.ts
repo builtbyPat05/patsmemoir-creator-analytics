@@ -1,6 +1,6 @@
 import "server-only";
 import { mergeRange } from "./merge";
-import { unavailable } from "./quality";
+import { PausedFeed, unavailable } from "./quality";
 
 import { sumAvailable, type AllTimeDashboard, type AllTimeStats } from "@/lib/analytics/all-time";
 
@@ -19,16 +19,18 @@ export function emptyRanges(): AnalyticsByRange {
   return Object.fromEntries(performanceRangeKeys.map((range) => [range, unavailable("No daily data is available.")])) as AnalyticsByRange;
 }
 
-async function loadChannel<T>(label: string, load: () => Promise<T>): Promise<T | null> {
-  try {
-    return await load();
-  } catch (error) {
-    console.error(`[${label}] Windsor data unavailable:`, error instanceof Error ? error.message : error);
-    return null;
-  }
-}
-
 export async function getLiveDashboard() {
+  let paused = false;
+  async function loadChannel<T>(label: string, load: () => Promise<T>): Promise<T | null> {
+    try {
+      return await load();
+    } catch (error) {
+      if (error instanceof PausedFeed) paused = true;
+      else console.error(`[${label}] Windsor data unavailable`);
+      return null;
+    }
+  }
+
   const [youtube, tiktok, youtubeAllTime, tiktokAllTime, youtubeContent, tiktokLifetime] = process.env.WINDSOR_API_KEY
     ? await Promise.all([
       loadChannel("youtube", getWindsorYoutubeAnalytics),
@@ -64,5 +66,5 @@ export async function getLiveDashboard() {
     tiktok: tiktokLifetime?.topVideos ?? [],
   };
 
-  return { overview, platforms, allTime, contentPosts, tiktokLifetime, connected: { youtube: Boolean(youtube), tiktok: Boolean(tiktok) } };
+  return { paused, overview, platforms, allTime, contentPosts, tiktokLifetime, connected: { youtube: Boolean(youtube), tiktok: Boolean(tiktok) } };
 }

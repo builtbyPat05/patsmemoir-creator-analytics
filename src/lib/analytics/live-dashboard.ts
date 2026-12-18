@@ -33,11 +33,11 @@ export async function getLiveDashboard() {
 
   const [youtube, tiktok, youtubeAllTime, tiktokAllTime, youtubeContent, tiktokLifetime] = process.env.WINDSOR_API_KEY
     ? await Promise.all([
-      loadChannel("youtube", getWindsorYoutubeAnalytics),
+      process.env.WINDSOR_TIKTOK_ONLY === "true" ? null : loadChannel("youtube", getWindsorYoutubeAnalytics),
       loadChannel("tiktok", getWindsorTikTokAnalytics),
-      loadChannel("youtube all-time", getWindsorYoutubeAllTime),
+      process.env.WINDSOR_TIKTOK_ONLY === "true" ? null : loadChannel("youtube all-time", getWindsorYoutubeAllTime),
       loadChannel("tiktok all-time", getWindsorTikTokAllTime),
-      loadChannel("youtube content", getWindsorYoutubeContent),
+      process.env.WINDSOR_TIKTOK_ONLY === "true" ? null : loadChannel("youtube content", getWindsorYoutubeContent),
       loadChannel("tiktok content", getWindsorTikTokLifetime),
     ])
     : [null, null, null, null, null, null];
